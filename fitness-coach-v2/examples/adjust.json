@@ -1,0 +1,616 @@
+{
+ "profile": {
+  "goal": "건강 유지",
+  "detail": "",
+  "kcal_target": 2000,
+  "minutes": {
+   "월": 30,
+   "화": 0,
+   "수": 40,
+   "목": 0,
+   "금": 30,
+   "토": 60,
+   "일": 20
+  },
+  "equipment": [
+   "덤벨"
+  ],
+  "excluded": [
+   "우유",
+   "땅콩"
+  ]
+ },
+ "today": "수",
+ "message": "어제 운동 못 했고 회식했어",
+ "events": [
+  {
+   "type": "tool",
+   "name": "search_exercise",
+   "args": {
+    "type": "유산소",
+    "equipment": "맨몸"
+   },
+   "count": 5,
+   "names": [
+    "빠르게 걷기",
+    "가벼운 조깅",
+    "제자리 걷기",
+    "계단 오르기",
+    "버피(점프 없이)"
+   ]
+  },
+  {
+   "type": "check",
+   "attempt": 1,
+   "passed": true,
+   "violations": []
+  },
+  {
+   "type": "final",
+   "plan": {
+    "coach_note": "회식 다음 날이라 수요일은 걷기와 스트레칭으로 가볍게 시작합니다. 못 한 근력 운동은 시간이 넉넉한 토요일에 넣었고, 끼니는 굶지 않고 평소대로 유지합니다.",
+    "days": [
+     {
+      "day": "월",
+      "workouts": [
+       {
+        "exercise_id": "E19",
+        "minutes": 15
+       },
+       {
+        "exercise_id": "E18",
+        "minutes": 15
+       }
+      ],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F04",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         },
+         {
+          "food_id": "F38",
+          "servings": 1
+         },
+         {
+          "food_id": "F47",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F09",
+          "servings": 1
+         },
+         {
+          "food_id": "F28",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F01",
+          "servings": 1
+         },
+         {
+          "food_id": "F16",
+          "servings": 1
+         },
+         {
+          "food_id": "F32",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F39",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "화",
+      "workouts": [],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F05",
+          "servings": 1
+         },
+         {
+          "food_id": "F14",
+          "servings": 1
+         },
+         {
+          "food_id": "F42",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F12",
+          "servings": 1
+         },
+         {
+          "food_id": "F31",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F02",
+          "servings": 1
+         },
+         {
+          "food_id": "F25",
+          "servings": 1
+         },
+         {
+          "food_id": "F33",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F41",
+          "servings": 1
+         },
+         {
+          "food_id": "F47",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "수",
+      "workouts": [
+       {
+        "exercise_id": "E01",
+        "minutes": 25
+       },
+       {
+        "exercise_id": "E14",
+        "minutes": 15
+       }
+      ],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F06",
+          "servings": 1
+         },
+         {
+          "food_id": "F14",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F10",
+          "servings": 1
+         },
+         {
+          "food_id": "F34",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F01",
+          "servings": 1
+         },
+         {
+          "food_id": "F17",
+          "servings": 1
+         },
+         {
+          "food_id": "F31",
+          "servings": 1
+         },
+         {
+          "food_id": "F26",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F38",
+          "servings": 1
+         },
+         {
+          "food_id": "F47",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "목",
+      "workouts": [],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F04",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         },
+         {
+          "food_id": "F40",
+          "servings": 1
+         },
+         {
+          "food_id": "F48",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F09",
+          "servings": 1
+         },
+         {
+          "food_id": "F30",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F01",
+          "servings": 1
+         },
+         {
+          "food_id": "F24",
+          "servings": 1
+         },
+         {
+          "food_id": "F32",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F39",
+          "servings": 1
+         },
+         {
+          "food_id": "F14",
+          "servings": 0.5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "금",
+      "workouts": [
+       {
+        "exercise_id": "E21",
+        "minutes": 15
+       },
+       {
+        "exercise_id": "E08",
+        "minutes": 10
+       },
+       {
+        "exercise_id": "E14",
+        "minutes": 5
+       }
+      ],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F05",
+          "servings": 1
+         },
+         {
+          "food_id": "F50",
+          "servings": 1
+         },
+         {
+          "food_id": "F14",
+          "servings": 1
+         },
+         {
+          "food_id": "F41",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F02",
+          "servings": 1
+         },
+         {
+          "food_id": "F27",
+          "servings": 1
+         },
+         {
+          "food_id": "F35",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F08",
+          "servings": 1
+         },
+         {
+          "food_id": "F11",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F38",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         },
+         {
+          "food_id": "F47",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "토",
+      "workouts": [
+       {
+        "exercise_id": "E19",
+        "minutes": 20
+       },
+       {
+        "exercise_id": "E18",
+        "minutes": 15
+       },
+       {
+        "exercise_id": "E02",
+        "minutes": 20
+       }
+      ],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F06",
+          "servings": 1
+         },
+         {
+          "food_id": "F14",
+          "servings": 1
+         },
+         {
+          "food_id": "F39",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F12",
+          "servings": 1
+         },
+         {
+          "food_id": "F31",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F01",
+          "servings": 1
+         },
+         {
+          "food_id": "F18",
+          "servings": 1
+         },
+         {
+          "food_id": "F36",
+          "servings": 1
+         },
+         {
+          "food_id": "F29",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F38",
+          "servings": 1
+         },
+         {
+          "food_id": "F48",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "day": "일",
+      "workouts": [
+       {
+        "exercise_id": "E15",
+        "minutes": 20
+       }
+      ],
+      "meals": [
+       {
+        "meal": "아침",
+        "items": [
+         {
+          "food_id": "F04",
+          "servings": 1
+         },
+         {
+          "food_id": "F46",
+          "servings": 1
+         },
+         {
+          "food_id": "F38",
+          "servings": 1
+         },
+         {
+          "food_id": "F48",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "점심",
+        "items": [
+         {
+          "food_id": "F10",
+          "servings": 1
+         },
+         {
+          "food_id": "F28",
+          "servings": 1
+         },
+         {
+          "food_id": "F33",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "저녁",
+        "items": [
+         {
+          "food_id": "F01",
+          "servings": 1
+         },
+         {
+          "food_id": "F20",
+          "servings": 1
+         },
+         {
+          "food_id": "F36",
+          "servings": 1
+         },
+         {
+          "food_id": "F26",
+          "servings": 1
+         }
+        ]
+       },
+       {
+        "meal": "간식",
+        "items": [
+         {
+          "food_id": "F39",
+          "servings": 1
+         },
+         {
+          "food_id": "F47",
+          "servings": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "check": {
+    "passed": true,
+    "violations": []
+   },
+   "revisions": 0,
+   "adjusted_days": [
+    "수",
+    "목",
+    "금",
+    "토",
+    "일"
+   ]
+  }
+ ]
+}
