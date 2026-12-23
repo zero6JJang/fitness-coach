@@ -1,0 +1,15 @@
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2F6B45"
+backgroundColor = "#F7F9F9"
+secondaryBackgroundColor = "#E9EEEF"
+textColor = "#1F2A30"
+borderColor = "#C9D2D5"
+font = "'IBM Plex Sans KR':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap, sans-serif"
+headingFont = "'Do Hyeon':https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap, sans-serif"
+headingFontWeights = 400
+headingFontSizes = ["2.5rem", "1.75rem", "1.4rem"]
+baseRadius = "6px"
