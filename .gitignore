@@ -1,0 +1,8 @@
+.streamlit/secrets.toml
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.start_time
+*.zip
