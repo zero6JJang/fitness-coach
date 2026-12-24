@@ -53,6 +53,38 @@ def table(week: dict, today: date) -> str:
             f'<div class="wk">{html}</div>')
 
 
+def weights(store: dict, monday: date, today: date):
+    st.subheader("몸무게")
+    saved = store["weights"]
+    dates = [monday + timedelta(days=i) for i in range(7)]
+    with st.form("weights"):
+        typed = {}
+        for col, d in zip(st.columns(7), dates):
+            old = saved.get(d.isoformat())
+            key = f"kg_{d}_{old}"
+            st.session_state.setdefault(key, old)  # value로 넘기면 칸을 비워도 이전 값으로 되돌아간다
+            typed[d.isoformat()] = col.number_input(
+                f"{DAYS[d.weekday()]} {d.month}/{d.day}", *coach.WEIGHT_RANGE, None, 0.1, format="%.1f",
+                key=key, placeholder="kg", disabled=d > today)
+        if st.form_submit_button("몸무게 저장", type="primary"):
+            for d, kg in typed.items():
+                if kg is None:
+                    saved.pop(d, None)
+                else:
+                    saved[d] = round(kg, 1)
+            st.rerun()
+    average, before = coach.week_weight(store, monday), coach.week_weight(store, monday - timedelta(weeks=1))
+    if average is None:
+        st.caption("잰 날만 적으면 됩니다. 비워 둔 날은 평균에서 뺍니다.")
+        return
+    count = sum(d.isoformat() in saved for d in dates)
+    a, b = st.columns(2)
+    a.metric(f"평균 몸무게 ({count}일)", f"{average:.1f}kg", border=True)
+    b.metric("전주 평균과 차이", "전주 기록 없음" if before is None else f"{round(average, 1) - round(before, 1):+.1f}kg", border=True)
+    st.caption("몸무게는 수분과 식사 때문에 하루에도 오르내리므로 평균으로 보는 것이 좋습니다. "
+               "여기에 적어도 목표 열량은 바뀌지 않습니다. 바꾸려면 '내 정보'의 현재 체중을 고쳐 주세요.")
+
+
 def render(store: dict, today: date):
     this_monday = today - timedelta(days=today.weekday())
     mondays = [this_monday - timedelta(weeks=i) for i in range(8)]
@@ -84,3 +116,4 @@ def render(store: dict, today: date):
     st.html(table(week, today))
     st.caption(f"적자 = 소비 - 섭취. 소비는 현재 체중 x {coach.KCAL_PER_KG}kcal에 운동 소모를 더한 **근사치**이며 "
                "나이·성별·활동량은 반영하지 않습니다.")
+    weights(store, mondays[pick], today)

@@ -10,6 +10,7 @@ MACROS = {"carb_g": "탄수화물", "protein_g": "단백질", "fat_g": "지방"}
 NUTRIENTS = ["kcal", *MACROS]
 MACRO_SHARE = {"carb_g": (0.50, 4), "protein_g": (0.20, 4), "fat_g": (0.30, 9)}  # 열량 비중, g당 kcal
 MIN_BMI = 18.5
+WEIGHT_RANGE = (30.0, 250.0)
 KCAL_PER_KG = 30     # 체중 1kg당 하루 유지 열량(간이 추정)
 METS = dict(zip(tools.EXERCISES["name"], tools.EXERCISES["met"]))  # 운동 강도(근사치)
 DEFAULT_MET = 3.5   # 목록에 없는 종목: 보통 강도의 근력 운동 수준
@@ -38,7 +39,7 @@ def targets(profile: dict, bonus: int = 0) -> dict:
 
 # ---------- 저장 데이터 ----------
 def empty_store() -> dict:
-    return {"version": 1, "profile": None, "meals": [], "workouts": [], "feedback": None, "plan": None}
+    return {"version": 1, "profile": None, "meals": [], "workouts": [], "weights": {}, "feedback": None, "plan": None}
 
 
 def _number(v) -> bool:
@@ -78,6 +79,10 @@ def parse_store(raw: str) -> dict:
             if store["profile"] and plausible_burn(w.get("kcal"), w["minutes"], store["profile"]["weight"]):
                 clean.update(kcal=w["kcal"], reason=str(w.get("reason") or "")[:150])
             store["workouts"].append(clean)
+    weights = data.get("weights")
+    if isinstance(weights, dict):
+        store["weights"] = {d: w for d, w in weights.items()
+                            if _valid_date(d) and _number(w) and WEIGHT_RANGE[0] <= w <= WEIGHT_RANGE[1]}
     f = data.get("feedback")
     if isinstance(f, dict) and all(isinstance(f.get(k), str) for k in (*FEEDBACK_KEYS, "sig", "at")):
         store["feedback"] = f
@@ -129,6 +134,13 @@ def week_summary(store: dict, monday: date) -> dict:
     logged = [r for r in days if r["logged"]]
     return {"days": days, "logged_days": len(logged),
             **{k: sum(r[k] for r in logged) for k in ("eaten", "spent", "deficit")}}
+
+
+def week_weight(store: dict, monday: date) -> float | None:
+    """그 주에 잰 몸무게의 평균. 재지 않은 날은 뺀다."""
+    days = [(monday + timedelta(days=i)).isoformat() for i in range(7)]
+    values = [store["weights"][d] for d in days if d in store["weights"]]
+    return sum(values) / len(values) if values else None
 
 
 # ---------- 자연어 식단 -> 영양 추정 ----------
