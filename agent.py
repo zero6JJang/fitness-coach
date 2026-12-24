@@ -86,11 +86,12 @@ class AgentError(Exception):
 class GeminiLLM:
     """history를 받아 모델이 만든 step 목록(dict)을 돌려주는 얇은 래퍼."""
 
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: str, system: str = SYSTEM, tool_list: list[dict] = TOOLS):
         if not api_key or api_key.startswith("여기에"):
             raise AgentError("GEMINI_API_KEY가 설정되지 않았습니다.")
         from google import genai
         self.client = genai.Client(api_key=api_key)
+        self.system, self.tool_list = system, tool_list
 
     def _create(self, **kwargs):
         for wait in (*RETRY_WAITS, None):
@@ -108,7 +109,7 @@ class GeminiLLM:
                 raise AgentError(f"Gemini API 호출 실패 ({type(e).__name__}, 상태 {status})") from None
 
     def __call__(self, history: list[dict]) -> list[dict]:
-        result = self._create(input=history, system_instruction=SYSTEM, tools=TOOLS)
+        result = self._create(input=history, system_instruction=self.system, tools=self.tool_list)
         return [s.model_dump(exclude_none=True) for s in result.steps]
 
     def ask_json(self, system: str, prompt: str, schema: dict) -> dict:

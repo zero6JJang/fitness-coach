@@ -14,6 +14,7 @@ import safety
 import storage
 import tools
 import tray
+import ui_analysis
 import ui_week
 
 MAX_AI_CALLS = 30  # 세션당 식단·운동 추정 + 피드백 횟수
@@ -240,7 +241,7 @@ if message := st.session_state.get("flash"):
 
 profile = store["profile"]
 blocked = blocked_reason(profile)
-today_tab, week_tab, me_tab = st.tabs(["오늘 기록", "주간 칼로리", "내 정보"])
+today_tab, week_tab, analysis_tab, me_tab = st.tabs(["오늘 기록", "주간 칼로리", "AI 분석", "내 정보"])
 
 with me_tab:
     profile_form(store)
@@ -253,7 +254,7 @@ with me_tab:
         st.caption("공용 PC라면 사용 후 지워 주세요. 되돌릴 수 없습니다.")
         if st.button("이 브라우저의 기록 모두 삭제"):
             st.session_state.store = coach.empty_store()
-            st.session_state.pop("plan_notice", None)
+            st.session_state.pop("analysis", None)
             st.session_state.pop("feedback_error", None)
             st.rerun()
 
@@ -262,6 +263,12 @@ with week_tab:
         st.error(blocked)
     else:
         ui_week.render(store, datetime.now(KST).date())
+
+with analysis_tab:
+    if blocked:
+        st.error(blocked)
+    else:
+        ui_analysis.render(store, datetime.now(KST).date(), secret("GEMINI_API_KEY"))
 
 with today_tab:
     today = datetime.now(KST).date()

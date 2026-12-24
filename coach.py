@@ -11,6 +11,7 @@ NUTRIENTS = ["kcal", *MACROS]
 MACRO_SHARE = {"carb_g": (0.50, 4), "protein_g": (0.20, 4), "fat_g": (0.30, 9)}  # 열량 비중, g당 kcal
 MIN_BMI = 18.5
 WEIGHT_RANGE = (30.0, 250.0)
+KCAL_RANGE = (1500, 3500)  # 하루 섭취 목표의 하한과 상한
 KCAL_PER_KG = 30     # 체중 1kg당 하루 유지 열량(간이 추정)
 METS = dict(zip(tools.EXERCISES["name"], tools.EXERCISES["met"]))  # 운동 강도(근사치)
 DEFAULT_MET = 3.5   # 목록에 없는 종목: 보통 강도의 근력 운동 수준
@@ -27,9 +28,16 @@ def build_profile(height: float, weight: float, target: float, adult: bool, cond
     diff = target - weight
     goal, delta = (("체중 감량", -400) if diff <= -0.5 else
                    ("체중 증가", 300) if diff >= 0.5 else ("체중 유지", 0))
-    kcal = min(3500, max(1500, round((weight * KCAL_PER_KG + delta) / 50) * 50))
+    kcal = min(KCAL_RANGE[1], max(KCAL_RANGE[0], round((weight * KCAL_PER_KG + delta) / 50) * 50))
     return {"height": height, "weight": weight, "target": target, "adult": adult,
             "condition": condition, "goal": goal, "kcal_target": kcal}
+
+
+def with_custom_kcal(profile: dict, kcal) -> dict:
+    """AI 분석에서 사용자가 적용한 섭취 목표. 허용 범위를 벗어나면 무시한다."""
+    if _number(kcal) and KCAL_RANGE[0] <= kcal <= KCAL_RANGE[1]:
+        return {**profile, "kcal_target": round(kcal), "custom_kcal": round(kcal)}
+    return profile
 
 
 def targets(profile: dict, bonus: int = 0) -> dict:
@@ -67,6 +75,7 @@ def parse_store(raw: str) -> dict:
     if isinstance(p, dict) and all(_number(p.get(k)) and p[k] > 0 for k in ("height", "weight", "target")):
         store["profile"] = build_profile(p["height"], p["weight"], p["target"],
                                          p.get("adult") is True, p.get("condition") is not False)
+        store["profile"] = with_custom_kcal(store["profile"], p.get("custom_kcal"))
     for m in tools._dicts(data.get("meals")):
         items = clean_items(m.get("items"))
         if items and _valid_date(m.get("date")) and m.get("meal") in tools.MEALS and m.get("id"):
