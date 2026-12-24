@@ -1,6 +1,8 @@
 """주간 칼로리 탭. 요일별 섭취·소비 열량과 1주일 총 적자를 보여 준다. 계산은 모두 코드가 한다."""
 from datetime import date, timedelta
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
 import coach
@@ -83,6 +85,43 @@ def weights(store: dict, monday: date, today: date):
     b.metric("전주 평균과 차이", "전주 기록 없음" if before is None else f"{round(average, 1) - round(before, 1):+.1f}kg", border=True)
     st.caption("몸무게는 수분과 식사 때문에 하루에도 오르내리므로 평균으로 보는 것이 좋습니다. "
                "여기에 적어도 목표 열량은 바뀌지 않습니다. 바꾸려면 '내 정보'의 현재 체중을 고쳐 주세요.")
+
+
+def weight_chart(store: dict, today: date):
+    """내 정보 탭의 몸무게 그래프."""
+    st.subheader("몸무게 그래프")
+    if not store["weights"]:
+        st.info("'주간 칼로리' 탭에서 요일별 몸무게를 적으면 여기에 그래프로 나옵니다.")
+        return
+    weeks = {"이번 주": 1, "최근 4주": 4}[st.radio("기간", ["이번 주", "최근 4주"], horizontal=True)]
+    start = today - timedelta(days=today.weekday(), weeks=weeks - 1)
+    dates = [start + timedelta(days=i) for i in range(7 * weeks)]
+    names = [f"{DAYS[d.weekday()]} {d.month}/{d.day}" for d in dates]
+    data = pd.DataFrame([{"날짜": n, "몸무게": store["weights"][d.isoformat()]}
+                         for d, n in zip(dates, names) if d.isoformat() in store["weights"]])
+    if data.empty:
+        st.info("이 기간에는 몸무게 기록이 없습니다.")
+        return
+    low, high = data["몸무게"].min(), data["몸무게"].max()
+    base = alt.Chart(data).encode(
+        x=alt.X("날짜:N", sort=None, scale=alt.Scale(domain=names),
+                axis=alt.Axis(title=None, labelAngle=0, values=names if weeks == 1 else names[::7],
+                              labelOverlap=False, ticks=False,
+                              labelExpr="slice(datum.label, 0, 1)" if weeks == 1 else "datum.label")),
+        y=alt.Y("몸무게:Q", scale=alt.Scale(domain=[low - 0.5, high + 0.5], nice=False),
+                axis=alt.Axis(title="kg", format=".1f", tickCount=5, titleAngle=0, domain=False)),
+        tooltip=["날짜:N", alt.Tooltip("몸무게:Q", format=".1f", title="몸무게(kg)")])
+    chart = base.mark_line(strokeWidth=2, color="#2F6B45") + base.mark_point(
+        size=80, filled=True, opacity=1, color="#2F6B45", stroke="#F7F9F9", strokeWidth=2)
+    # 내려가는 선과 겹치지 않도록 마지막 값이 줄었으면 점 아래에 적는다.
+    falling = weeks > 1 and len(data) > 1 and data["몸무게"].iloc[-1] < data["몸무게"].iloc[-2]
+    # 점이 많으면 숫자가 겹치므로 4주 그래프에는 마지막 값만 적는다.
+    chart += (base if weeks == 1 else base.transform_filter(alt.datum["날짜"] == data["날짜"].iloc[-1])).mark_text(
+        dy=16 if falling else -14, fontSize=13, color="#1F2A30").encode(text=alt.Text("몸무게:Q", format=".1f"))
+    st.altair_chart(chart.properties(height=280), width="stretch")
+    last, target = data["몸무게"].iloc[-1], store["profile"]["target"]
+    st.caption(f"마지막 기록 {last:.1f}kg, 목표 {target:.1f}kg. 재지 않은 날은 건너뛰고 선을 이었습니다. "
+               "변화가 잘 보이도록 세로축은 0에서 시작하지 않습니다.")
 
 
 def render(store: dict, today: date):

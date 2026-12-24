@@ -246,6 +246,8 @@ with me_tab:
     profile_form(store)
     st.markdown(f"목표는 **{profile['goal']}**, 하루 약 **{profile['kcal_target']:,}kcal**, "
                 f"현재 BMI {coach.bmi(profile['height'], profile['weight']):.1f}")
+    if not blocked:
+        ui_week.weight_chart(store, datetime.now(KST).date())
     st.caption(f"이번 세션 AI 사용: {st.session_state.ai_calls}/{MAX_AI_CALLS}회 (식단·운동 추정 + 피드백)")
     with st.expander("모든 기록 삭제"):
         st.caption("공용 PC라면 사용 후 지워 주세요. 되돌릴 수 없습니다.")
