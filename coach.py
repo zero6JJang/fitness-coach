@@ -10,6 +10,7 @@ MACROS = {"carb_g": "탄수화물", "protein_g": "단백질", "fat_g": "지방"}
 NUTRIENTS = ["kcal", *MACROS]
 MACRO_SHARE = {"carb_g": (0.50, 4), "protein_g": (0.20, 4), "fat_g": (0.30, 9)}  # 열량 비중, g당 kcal
 MIN_BMI = 18.5
+KCAL_PER_KG = 30     # 체중 1kg당 하루 유지 열량(간이 추정)
 METS = dict(zip(tools.EXERCISES["name"], tools.EXERCISES["met"]))  # 운동 강도(근사치)
 DEFAULT_MET = 3.5   # 목록에 없는 종목: 보통 강도의 근력 운동 수준
 MAX_BONUS = 1000    # 잘못 입력해도 목표가 지나치게 늘지 않게 막는 하루 상한
@@ -25,7 +26,7 @@ def build_profile(height: float, weight: float, target: float, adult: bool, cond
     diff = target - weight
     goal, delta = (("체중 감량", -400) if diff <= -0.5 else
                    ("체중 증가", 300) if diff >= 0.5 else ("체중 유지", 0))
-    kcal = min(3500, max(1500, round((weight * 30 + delta) / 50) * 50))
+    kcal = min(3500, max(1500, round((weight * KCAL_PER_KG + delta) / 50) * 50))
     return {"height": height, "weight": weight, "target": target, "adult": adult,
             "condition": condition, "goal": goal, "kcal_target": kcal}
 
@@ -114,6 +115,20 @@ def day_bonus(store: dict, day: str) -> int:
 def day_targets(store: dict, day: str) -> dict:
     """그날 운동으로 쓴 만큼 늘어난 섭취 목표."""
     return targets(store["profile"], day_bonus(store, day))
+
+
+def week_summary(store: dict, monday: date) -> dict:
+    """월~일 섭취·소비·적자. 식단 기록이 없는 날은 굶은 날로 오해하지 않도록 합계에서 뺀다."""
+    base = round(store["profile"]["weight"] * KCAL_PER_KG)
+    days = []
+    for i in range(7):
+        d = monday + timedelta(days=i)
+        eaten, exercise = day_totals(store, d.isoformat())["kcal"], day_bonus(store, d.isoformat())
+        days.append({"date": d, "logged": any(m["date"] == d.isoformat() for m in store["meals"]), "eaten": eaten,
+                     "exercise": exercise, "spent": base + exercise, "deficit": base + exercise - eaten})
+    logged = [r for r in days if r["logged"]]
+    return {"days": days, "logged_days": len(logged),
+            **{k: sum(r[k] for r in logged) for k in ("eaten", "spent", "deficit")}}
 
 
 # ---------- 자연어 식단 -> 영양 추정 ----------

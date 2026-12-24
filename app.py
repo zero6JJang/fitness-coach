@@ -14,7 +14,7 @@ import safety
 import storage
 import tools
 import tray
-import ui_plan
+import ui_week
 
 MAX_AI_CALLS = 30  # 세션당 식단·운동 추정 + 피드백 횟수
 KST = ZoneInfo("Asia/Seoul")
@@ -240,7 +240,7 @@ if message := st.session_state.get("flash"):
 
 profile = store["profile"]
 blocked = blocked_reason(profile)
-today_tab, plan_tab, me_tab = st.tabs(["오늘 기록", "1주 계획", "내 정보"])
+today_tab, week_tab, me_tab = st.tabs(["오늘 기록", "주간 칼로리", "내 정보"])
 
 with me_tab:
     profile_form(store)
@@ -255,11 +255,11 @@ with me_tab:
             st.session_state.pop("feedback_error", None)
             st.rerun()
 
-with plan_tab:
+with week_tab:
     if blocked:
         st.error(blocked)
     else:
-        ui_plan.render(store, profile, secret("GEMINI_API_KEY"))
+        ui_week.render(store, datetime.now(KST).date())
 
 with today_tab:
     today = datetime.now(KST).date()
