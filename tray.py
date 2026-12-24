@@ -51,4 +51,4 @@ def show(store: dict, day: str):
     if bonus:
         base = store["profile"]["kcal_target"]
         st.markdown(f"운동으로 쓴 만큼 목표가 늘었습니다. {base:,} + {bonus:,} = **{base + bonus:,}kcal**")
-    st.caption("칸이 찬 만큼 목표에 가까워집니다. 운동 칸은 하루 30분 기준입니다. 영양 수치와 목표는 **근사치**이고, 목표 열량과 운동 소모량은 체중과 운동 종류로만 어림했습니다.")
+    st.caption("칸이 찬 만큼 목표에 가까워집니다. 운동 칸은 하루 30분 기준입니다. 영양 수치와 목표는 **근사치**이고, 목표 열량과 운동 소모량도 어림한 값입니다.")

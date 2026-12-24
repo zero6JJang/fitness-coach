@@ -16,7 +16,7 @@ import tools
 import tray
 import ui_plan
 
-MAX_AI_CALLS = 30  # 세션당 식단 추정 + 피드백 횟수
+MAX_AI_CALLS = 30  # 세션당 식단·운동 추정 + 피드백 횟수
 KST = ZoneInfo("Asia/Seoul")
 
 st.set_page_config(page_title="운동·식단 코치", page_icon="🍚", layout="wide")
@@ -99,6 +99,7 @@ def meal_input(store: dict, day: str):
                             placeholder="김치찌개에 밥 한 공기, 계란후라이 2개 먹었어")
         submitted = st.form_submit_button("AI로 추정해서 기록", type="primary")
     if submitted and text.strip():
+        st.session_state.pop("flash", None)
         try:
             with st.spinner("영양소를 추정하는 중…"):
                 items, dropped = coach.estimate_meal(use_ai(), text)
@@ -133,13 +134,27 @@ def workout_input(store: dict, day: str):
         a, b = st.columns(2)
         minutes = a.number_input("시간 (분)", 1, 300, 20, key=f"min_{rev}")
         sets = b.number_input("세트 (없으면 0)", 0, 50, 0, key=f"set_{rev}")
-        if st.form_submit_button("운동 기록", type="primary"):
-            if name and name.strip():
-                store["workouts"].append({"id": uuid.uuid4().hex[:8], "date": day, "name": name.strip()[:40],
-                                          "minutes": minutes, "sets": sets})
-                st.session_state.rev += 1
-                st.rerun()
-            st.error("종목을 고르거나 입력해 주세요.")
+        note = st.text_input("강도나 무게 (선택)", key=f"note_{rev}", max_chars=100, placeholder="10kg 덤벨, 숨찰 정도로")
+        submitted = st.form_submit_button("AI로 계산해서 기록", type="primary")
+    if not submitted:
+        return
+    if not name or not name.strip():
+        st.error("종목을 고르거나 입력해 주세요.")
+        return
+    st.session_state.pop("flash", None)
+    workout = {"id": uuid.uuid4().hex[:8], "date": day, "name": name.strip()[:40], "minutes": minutes, "sets": sets}
+    try:
+        with st.spinner("소모 칼로리를 계산하는 중…"):
+            result = coach.estimate_burn(use_ai(), workout, note, store["profile"]["weight"])
+        if result:
+            workout.update(result)
+        else:
+            st.session_state.flash = "AI가 계산한 소모 칼로리가 이상해서 공식으로 계산했습니다."
+    except agent.AgentError as e:
+        st.session_state.flash = f"{e} 소모 칼로리는 공식으로 계산했습니다."
+    store["workouts"].append(workout)
+    st.session_state.rev += 1
+    st.rerun()
 
 
 def show_records(store: dict, day: str):
@@ -161,7 +176,10 @@ def show_records(store: dict, day: str):
         with st.container(border=True):
             left, right = st.columns([6, 1], vertical_alignment="center")
             left.text(f"{w['name']} {w['minutes']:g}분" + (f", {w['sets']:g}세트" if w["sets"] else "")
-                      + f", 약 {coach.burned(w, store['profile']['weight']):.0f}kcal 소모")
+                      + f", 약 {coach.burned(w, store['profile']['weight']):.0f}kcal 소모 ({'AI 추정' if 'kcal' in w else '공식 계산'})")
+            if w.get("reason"):
+                left.caption("AI 근거")
+                left.text(w["reason"])
             if right.button("삭제", key=f"del_{w['id']}", width="stretch"):
                 store["workouts"].remove(w)
                 st.rerun()
@@ -216,7 +234,8 @@ if not store["profile"]:
     profile_form(store)
     st.stop()
 
-if message := st.session_state.pop("flash", None):
+# 자동 갱신으로 화면이 다시 그려져도 남도록, 다음 기록을 할 때 지운다.
+if message := st.session_state.get("flash"):
     st.warning(message)
 
 profile = store["profile"]
@@ -227,7 +246,7 @@ with me_tab:
     profile_form(store)
     st.markdown(f"목표는 **{profile['goal']}**, 하루 약 **{profile['kcal_target']:,}kcal**, "
                 f"현재 BMI {coach.bmi(profile['height'], profile['weight']):.1f}")
-    st.caption(f"이번 세션 AI 사용: {st.session_state.ai_calls}/{MAX_AI_CALLS}회 (식단 추정 + 피드백)")
+    st.caption(f"이번 세션 AI 사용: {st.session_state.ai_calls}/{MAX_AI_CALLS}회 (식단·운동 추정 + 피드백)")
     with st.expander("모든 기록 삭제"):
         st.caption("공용 PC라면 사용 후 지워 주세요. 되돌릴 수 없습니다.")
         if st.button("이 브라우저의 기록 모두 삭제"):
